@@ -225,3 +225,5 @@
 @media(prefers-reduced-motion:reduce){.hero-copy>*,.portrait-frame,.decor-two{animation:none}.scroll-progress{display:none}}
 html,body{overflow-x:clip}
 .stats-strip[hidden]{display:none}
+
+.top-grid{grid-template-columns:1fr;margin:30px 0 48px}.top-grid .project-card{display:grid;grid-template-columns:1.1fr 1fr}.top-grid .project-image{height:100%;min-height:260px}@media(max-width:850px){.top-grid .project-card{grid-template-columns:1fr}.top-grid .project-image{min-height:200px}}

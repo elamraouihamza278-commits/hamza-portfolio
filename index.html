@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -69,6 +69,7 @@
         <h2>Projets</h2>
       </div>
 
+      <div class="project-grid top-grid" id="top-grid"></div>
       <section class="fl-block reveal" id="freelance" aria-label="Missions freelance">
         <header class="fl-head">
           <h3>Missions freelance</h3>
@@ -129,12 +130,12 @@
       <div class="skills-grid">
         <div class="skill-panel reveal"><h3>Électronique</h3><p>Fondamentaux de l’électronique.</p><div class="tags"><span>Électronique analogique</span><span>Électronique numérique</span></div></div>
         <div class="skill-panel reveal"><h3>Conception PCB</h3><p>Réalisation de schémas électroniques et de cartes PCB.</p><div class="tags"><span>Schémas électroniques</span><span>Conception PCB</span><span>KiCad</span><span>Altium Designer</span><span>EasyEDA</span></div></div>
-        <div class="skill-panel reveal"><h3>Simulation et analyse</h3><p>Simulation de circuits et analyse de signaux.</p><div class="tags"><span>LTspice</span><span>Proteus</span><span>MATLAB</span></div></div>
+        <div class="skill-panel reveal"><h3>Simulation et analyse</h3><p>Simulation de circuits et analyse de signaux.</p><div class="tags"><span>LTspice</span><span>Proteus</span><span>MATLAB</span><span>Cadence Virtuoso</span></div></div>
         <div class="skill-panel reveal"><h3>Systèmes embarqués</h3><p>Mise en œuvre de cartes à microcontrôleur.</p><div class="tags"><span>Arduino</span><span>ESP32</span><span>STM32</span></div></div>
         <div class="skill-panel reveal"><h3>Conception numérique et FPGA</h3><p>Description de circuits numériques.</p><div class="tags"><span>FPGA</span><span>Verilog HDL</span></div></div>
         <div class="skill-panel reveal"><h3>Programmation</h3><p>Programmation appliquée à l’électronique et à l’analyse de données.</p><div class="tags"><span>C / C++</span><span>Python</span><span>MATLAB</span></div></div>
         <div class="skill-panel reveal"><h3>Protocoles de communication</h3><p>Échanges entre circuits, modules et microcontrôleurs.</p><div class="tags"><span>UART</span><span>SPI</span><span>I²C</span><span>CAN</span></div></div>
-        <div class="skill-panel reveal"><h3>RF et simulation électromagnétique</h3><p>Initiation à la simulation d’antennes et aux systèmes RF.</p><div class="tags"><span>CST Studio Suite</span><span>Initiation aux antennes</span><span>Initiation aux systèmes RF</span></div></div>
+        <div class="skill-panel reveal"><h3>RF et simulation électromagnétique</h3><p>Initiation à la simulation d’antennes et aux systèmes RF.</p><div class="tags"><span>CST Studio Suite</span><span>Initiation aux antennes</span><span>Simulation RF (Cadence)</span><span>Initiation aux systèmes RF</span></div></div>
       </div>
       <p class="skills-note">Ces compétences correspondent à des outils et domaines pratiqués dans le cadre de mes études et projets. Certaines sont encore en cours d’apprentissage et je continue à les développer.</p>
     </section>
@@ -164,7 +165,7 @@
     <button class="dlg-close" type="button" aria-label="Fermer">✕</button>
     <div class="dlg-body" id="dlg-body"></div>
   </dialog>
-  <script src="data.js"></script>
-  <script src="script.js"></script>
+  <script src="data.js?v=10"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

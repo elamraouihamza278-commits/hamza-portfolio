@@ -229,7 +229,9 @@ function renderCards(list, container) {
   });
 }
 const grid = document.getElementById('project-grid');
-renderCards(PROJETS, grid);
+renderCards(PROJETS.filter(p=>!p.top), grid);
+const topGrid = document.getElementById('top-grid');
+if (topGrid) renderCards(PROJETS.filter(p=>p.top), topGrid);
 
 /* Fenêtre de détail d'un projet */
 const dlg = document.getElementById('project-dialog');

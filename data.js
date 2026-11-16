@@ -47,6 +47,38 @@ const TINKERCAD = [
             [listes], [video], [liens], [credit], [apercu]                     */
 const PROJETS = [
   {
+    id: "vco-2g4",
+    top: true,
+    date: "11/2026",
+    type: "CONCEPTION RF · CADENCE VIRTUOSO",
+    titre: "Design et simulation d’un LC-VCO à 2,4 GHz (CMOS 90 nm)",
+    resume: "LC-VCO différentiel cross-coupled avec réutilisation de courant, ciblant la bande ISM 2,4 GHz (Wi-Fi / Bluetooth), conçu et simulé sous Cadence Virtuoso (PDK GPDK090).",
+    paragraphes: [
+      "Conception et validation post-schématique d’un oscillateur commandé en tension (LC-VCO) différentiel, en topologie cross-coupled avec réutilisation de courant (current reuse), ciblant la bande ISM 2,4 GHz (Wi-Fi / Bluetooth). Le projet a été développé sous Cadence Virtuoso avec le PDK GPDK090."
+    ],
+    listes: [
+      { titre: "Points clés du projet", items: [
+        "Dimensionnement théorique et sizing : choix des dimensions des transistors NMOS (15 µm) et PMOS (30 µm) pour garantir une transconductance (gm) suffisante et un démarrage autonome du circuit.",
+        "Optimisation du tank LC : inductance L0 = 8 nH et capacité fixe C0 = 511 fF. Ce choix analytique anticipe l’effet des capacités parasites des transistors pour converger vers la fréquence cible.",
+        "Conception hiérarchique : encapsulation du cœur du VCO sous forme de symbole, facilitant son intégration future, avec polarisation stricte des substrats (bulk) pour éliminer l’effet de corps."
+      ] },
+      { titre: "Résultats et validation", items: [
+        "Démarrage (transitoire) : l’oscillation démarre rapidement vers 4 ns et stabilise des signaux différentiels VX/VY équilibrés et en opposition de phase.",
+        "Pureté spectrale (DFT) : pic net et dominant à 2,41 GHz ; les harmoniques (≈ 5,0 ; 7,5 et 10,0 GHz) sont fortement atténuées, ce qui montre la sélectivité du filtre LC."
+      ] },
+      { titre: "Environnement technique", items: ["Cadence Virtuoso, simulateur Spectre, GPDK090 (90 nm), calcul analytique (conception RF / analogique)"] }
+    ],
+    tags: ["Cadence Virtuoso", "Spectre", "LC-VCO", "GPDK090", "Simulation RF", "DFT"],
+    image: "images/vco-transitoire.jpg",
+    alt: "Réponse transitoire du LC-VCO : signaux différentiels VX et VY",
+    galerie: [
+      { src: "images/vco-transitoire.jpg", legende: "Analyse transitoire : démarrage vers 4 ns et signaux VX / VY en opposition de phase" },
+      { src: "images/vco-dft.jpg", legende: "DFT de VX : pic à 2,41 GHz et harmoniques atténuées" },
+      { src: "images/vco-schema.jpg", legende: "Schéma du cœur du VCO (cross-coupled, current reuse)" },
+      { src: "images/vco-testbench.jpg", legende: "Testbench : symbole vco_core avec VDD = 1,2 V et VCONT = 900 mV" }
+    ]
+  },
+  {
     id: "uart-verilog",
     date: "2026",
     type: "CONCEPTION NUMÉRIQUE · VERILOG",
