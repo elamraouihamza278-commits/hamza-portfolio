@@ -47,6 +47,59 @@ const TINKERCAD = [
             [listes], [video], [liens], [credit], [apercu]                     */
 const PROJETS = [
   {
+    id: "miroirs-courant",
+    top: true,
+    date: "11/2026",
+    type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
+    titre: "Comparaison de trois miroirs de courant NMOS (CMOS 90 nm)",
+    resume: "Miroir simple, Cascode et Wide-Swing Cascode comparés sous Cadence Virtuoso : courant de sortie, résistance de sortie et corner pire cas.",
+    paragraphes: [
+      "Projet d’initiation à la conception de circuits intégrés analogiques. L’objectif est de concevoir et de comparer trois architectures de miroirs de courant : miroir simple, miroir Cascode et miroir Wide-Swing Cascode. J’étudie comment le courant de sortie IOUT évolue avec la tension de sortie VOUT, la plage de fonctionnement, la résistance de sortie et la précision de la copie du courant.",
+      "Technologie : CMOS 90 nm (PDK GPDK090, transistors nmos1v). Outils : Cadence Virtuoso (éditeur de schémas, ADE), simulateur Spectre, ViVA et calculatrice Cadence pour l’analyse des courbes."
+    ],
+    listes: [
+      { titre: "Conditions de simulation", items: [
+        "VDD = 1,8 V, courant de référence Iref = 20 µA (source idéale), température 27 °C.",
+        "Transistors de puissance W/L = 10 µm / 1 µm ; les dimensions du Wide-Swing ont été ajustées par itérations pour garder les transistors en saturation."
+      ] },
+      { titre: "Simulations réalisées", items: [
+        "OP : vérification de la saturation des transistors.",
+        "DC : IOUT = f(VOUT) de 0 à VDD, avec les trois courbes superposées.",
+        "AC : impédance de sortie |Zout| (source AC de 1 V sur VOUT, tracé de 1/I).",
+        "Corner pire cas : SS, 85 °C, VDD − 10 % (1,62 V). C’est un seul corner, pas une analyse PVT complète."
+      ] },
+      { titre: "Résultats (valeurs lues sur les graphes, approximatives)", tableau: {
+        entetes: ["Architecture", "IOUT à 1,8 V", "Zout", "Corner SS, 85 °C, 1,62 V"],
+        lignes: [
+          ["Miroir simple", "~22,4 µA (~ +12 %)", "~0,6 MΩ", "~21,3 µA (~6 % d’erreur)"],
+          ["Cascode", "~20,0 µA, quasi constant", "~100 MΩ", "quasi plat"],
+          ["Wide-Swing", "proche de 20 µA", "~8 MΩ", "—"]
+        ],
+        note: "Les trois courants atteignent ~20 µA à partir de VOUT ≈ 0,25 V. Dans le corner pire cas, le coude se décale légèrement vers une tension plus élevée."
+      } },
+      { titre: "Comparaison et interprétation", texte: "Le miroir Cascode multiplie la résistance de sortie d’un facteur de l’ordre de 100 par rapport au miroir simple et maintient le courant presque constant, au prix d’une tension de sortie minimale un peu plus élevée ; le Wide-Swing, dont la polarisation n’a pas été optimisée, ne montre pas encore d’avantage démontré sur le Cascode.",
+        suite: "Le courant du miroir simple augmente avec VOUT à cause de la modulation de longueur de canal. Le Wide-Swing suit de très près le Cascode en DC, mais sa résistance de sortie reste nettement plus faible." },
+      { titre: "Limites et pistes d’amélioration", items: [
+        "Source de courant idéale : on mesure la précision de copie, pas le courant absolu.",
+        "Un seul corner, pas de Monte-Carlo.",
+        "Polarisation du Wide-Swing à optimiser.",
+        "Valeurs numériques lues sur les graphes (approximatives)."
+      ] }
+    ],
+    tags: ["Cadence Virtuoso", "Spectre", "GPDK090", "Miroirs de courant", "Analog IC Design", "Simulation DC / AC"],
+    image: "images/miroirs-dc.jpg",
+    alt: "Courbes DC IOUT = f(VOUT) des trois miroirs de courant",
+    galerie: [
+      { src: "images/miroirs-dc.jpg", legende: "Analyse DC : IOUT en fonction de VOUT pour les trois miroirs" },
+      { src: "images/miroirs-pvt.jpg", legende: "Corner pire cas (SS, 85 °C, 1,62 V) : analyse DC" },
+      { src: "images/miroirs-ac.jpg", legende: "Analyse AC : impédance de sortie |Zout| (tracé de 1/I)" },
+      { src: "images/miroirs-testbench.jpg", legende: "Testbench : miroir simple, Cascode et Wide-Swing" },
+      { src: "images/miroirs-simple.jpg", legende: "Schéma du miroir simple (W/L = 10 µm / 1 µm)" },
+      { src: "images/miroirs-cascode.jpg", legende: "Schéma du miroir Cascode (W/L = 10 µm / 1 µm)" },
+      { src: "images/miroirs-wideswing.jpg", legende: "Schéma du miroir Wide-Swing Cascode (dimensions ajustées)" }
+    ]
+  },
+  {
     id: "vco-2g4",
     top: true,
     date: "11/2026",

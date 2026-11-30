@@ -255,7 +255,17 @@ function openProject(id, fromHash) {
   }
   (p.paragraphes || [p.resume]).forEach(t => { h += `<p class="dlg-text">${esc(t)}</p>`; });
   (p.listes || []).forEach(l => {
-    h += `<h4>${esc(l.titre)}</h4><ul class="dlg-list">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    h += `<h4>${esc(l.titre)}</h4>`;
+    if (l.tableau) {
+      const t = l.tableau;
+      h += `<div class="dlg-table-wrap"><table class="dlg-table"><thead><tr>${t.entetes.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${t.lignes.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      if (t.note) h += `<p class="dlg-text">${esc(t.note)}</p>`;
+    } else if (l.texte) {
+      h += `<p class="dlg-key">${esc(l.texte)}</p>`;
+      if (l.suite) h += `<p class="dlg-text">${esc(l.suite)}</p>`;
+    } else {
+      h += `<ul class="dlg-list">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    }
   });
   h += `<div class="tags">${tagsHtml(p.tags)}</div>`;
   if (p.credit) h += `<p class="dlg-credit">${esc(p.credit.texte)} <a href="${esc(p.credit.lien)}" target="_blank" rel="noreferrer">${esc(p.credit.libelle)} ↗</a></p>`;
