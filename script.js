@@ -238,11 +238,57 @@ const dlg = document.getElementById('project-dialog');
 const dlgBody = document.getElementById('dlg-body');
 let lastFocus = null;
 
+function tabHtml(t) {
+  let o = '';
+  if (t.titre) o += `<h4>${esc(t.titre)}</h4>`;
+  o += `<div class="dlg-table-wrap"><table class="dlg-table"><thead><tr>${t.entetes.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${t.lignes.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return o;
+}
+function stepInfoHtml(e) {
+  let o = `<h4 class="step-title">${esc(e.titre)}</h4>`;
+  (e.textes || []).forEach(t => { o += `<p class="dlg-text">${esc(t)}</p>`; });
+  (e.tableaux || []).forEach(t => { o += tabHtml(t); });
+  if (e.items) o += `<ul class="dlg-list">${e.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (e.note) o += `<p class="dlg-note">${esc(e.note)}</p>`;
+  if (e.extra) o += `<figure class="step-fig small"><img src="${esc(e.extra.src)}" alt="${esc(e.extra.alt)}" loading="lazy"><figcaption>${esc(e.extra.legende)}</figcaption></figure>`;
+  return o;
+}
+function initStepper(root, etapes) {
+  const img = root.querySelector('.stp-img'), info = root.querySelector('.stp-info'), count = root.querySelector('.stp-count');
+  const dots = root.querySelectorAll('.tk-dot');
+  let i = 0;
+  function show(n, dir) {
+    i = (n + etapes.length) % etapes.length;
+    const e = etapes[i];
+    [img, info].forEach(el => { el.classList.remove('stp-in-l', 'stp-in-r'); void el.offsetWidth; el.classList.add(dir < 0 ? 'stp-in-l' : 'stp-in-r'); });
+    img.src = e.src; img.alt = e.alt || e.titre;
+    info.innerHTML = stepInfoHtml(e);
+    count.textContent = (i + 1) + ' / ' + etapes.length;
+    dots.forEach((d, k) => { d.classList.toggle('active', k === i); d.setAttribute('aria-selected', k === i); });
+  }
+  root.querySelector('.tk-prev').addEventListener('click', () => show(i - 1, -1));
+  root.querySelector('.tk-next').addEventListener('click', () => show(i + 1, 1));
+  dots.forEach(d => d.addEventListener('click', () => { const k = +d.dataset.k; show(k, k < i ? -1 : 1); }));
+  root.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft') { show(i - 1, -1); ev.preventDefault(); }
+    if (ev.key === 'ArrowRight') { show(i + 1, 1); ev.preventDefault(); }
+  });
+  let x0 = null;
+  const stage = root.querySelector('.stp-stage');
+  stage.addEventListener('pointerdown', ev => { if (!ev.target.closest('.tk-arrow')) x0 = ev.clientX; });
+  stage.addEventListener('pointerup', ev => {
+    if (x0 === null) return;
+    const dx = ev.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener('pointercancel', () => { x0 = null; });
+  show(0, 1);
+}
 function openProject(id, fromHash) {
   const p = PROJETS.concat(FREELANCE).find(x => x.id === id);
   if (!p) return;
   lastFocus = document.activeElement;
-  const gal = p.galerie || (p.image && !p.video ? [{ src: p.image, legende: p.alt }] : []);
+  const gal = p.etapes ? [] : p.galerie || (p.image && !p.video ? [{ src: p.image, legende: p.alt }] : []);
   let h = `<p class="project-type">${esc(p.type)} <span class="date-pill">${esc(p.date)}</span></p><h3 id="dlg-title">${esc(p.titre)}</h3>`;
   if (p.video) {
     h += `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video)}?rel=0" title="Vidéo de démonstration : ${esc(p.titre)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
@@ -267,6 +313,9 @@ function openProject(id, fromHash) {
       h += `<ul class="dlg-list">${l.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     }
   });
+  if (p.etapes && p.etapes.length) {
+    h += `<div class="stp" tabindex="0" aria-roledescription="carrousel" aria-label="Étapes du projet"><div class="stp-stage"><img class="stp-img" src="" alt=""><button type="button" class="tk-arrow tk-prev" aria-label="Étape précédente">‹</button><button type="button" class="tk-arrow tk-next" aria-label="Étape suivante">›</button></div><div class="stp-bar"><div class="tk-dots stp-dots">${p.etapes.map((e, k) => `<button type="button" class="tk-dot" data-k="${k}" aria-label="Étape ${k + 1}"></button>`).join('')}</div><span class="stp-count"></span></div><div class="stp-info"></div></div>`;
+  }
   h += `<div class="tags">${tagsHtml(p.tags)}</div>`;
   if (p.credit) h += `<p class="dlg-credit">${esc(p.credit.texte)} <a href="${esc(p.credit.lien)}" target="_blank" rel="noreferrer">${esc(p.credit.libelle)} ↗</a></p>`;
   if (p.liens && p.liens.length) h += `<div class="dlg-links">${p.liens.map(l => `<a class="btn secondary small" href="${esc(l.url)}" target="_blank" rel="noreferrer">${esc(l.label)} <span>↗</span></a>`).join('')}</div>`;
@@ -279,6 +328,7 @@ function openProject(id, fromHash) {
     document.getElementById('gal-cap').textContent = g.legende;
     dlgBody.querySelectorAll('.gal-thumb').forEach(x => x.classList.toggle('active', x === b));
   }));
+  if (p.etapes && p.etapes.length) initStepper(dlgBody.querySelector('.stp'), p.etapes);
   if (!dlg.open) dlg.showModal();
   document.body.classList.add('no-scroll');
   if (!fromHash) history.replaceState(null, '', '#p-' + id);

@@ -47,6 +47,161 @@ const TINKERCAD = [
             [listes], [video], [liens], [credit], [apercu]                     */
 const PROJETS = [
   {
+    id: "opamp-2etages",
+    top: true,
+    date: "11/2026",
+    type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
+    titre: "Conception et Simulation d'un Amplificateur Opérationnel CMOS à Deux Étages (GPDK 90nm) — Analyses OP, DC, AC, CMRR, PSRR, Offset, Transient & Noise",
+    resume: "Amplificateur opérationnel CMOS à deux étages avec compensation de Miller, dimensionné et caractérisé sous Cadence Virtuoso / Spectre (GPDK090, VDD = 1,2 V).",
+    paragraphes: [
+      "Projet de conception analogique CMOS réalisé sous Cadence Virtuoso / Spectre (GPDK090) : dimensionnement d’un amplificateur opérationnel à deux étages, puis caractérisation complète par simulation."
+    ],
+    etapes: [
+      {
+        src: "images/opamp-schema.jpg",
+        alt: "Schéma interne de l’amplificateur opérationnel à deux étages (8 transistors)",
+        titre: "1. Architecture Interne, Cahier des Charges et Dimensionnement (GPDK 90nm)",
+        textes: [
+          "Amplificateur opérationnel CMOS à deux étages en technologie 90 nm (GPDK090, VDD = 1,2 V) : une paire différentielle d’entrée NMOS (NM0, NM1) à charge active PMOS (PM0, PM1), suivie d’un étage de sortie en source commune (PM2, NM4) stabilisé par une capacité de compensation de Miller (Cc) et alimenté par un miroir de courant de polarisation (NM3, NM2).",
+          "Le premier étage assure l’amplification différentielle et la conversion en signal asymétrique grâce à la charge active ; le second étage apporte un gain supplémentaire et pilote la charge de sortie. La capacité de Miller Cc ramène le pôle dominant vers les basses fréquences, ce qui permet de contrôler la marge de phase.",
+          "Le dimensionnement a été calculé analytiquement à partir du cahier des charges (Tableaux 1 et 2), puis affiné par simulation."
+        ],
+        tableaux: [
+          { titre: "Tableau 1 — Cahier des charges cible et résultats obtenus en simulation",
+            entetes: ["Paramètre", "Cible", "Résultat obtenu"],
+            lignes: [
+              ["Technologie", "GPDK090 (90 nm), VDD = 1,2 V", "GPDK090 (90 nm), VDD = 1,2 V"],
+              ["Gain en boucle ouverte (Av0)", "≥ 60 dB", "65,0 dB"],
+              ["Produit Gain-Bande (GBW)", "30 MHz", "≈ 29,5 MHz"],
+              ["Marge de phase (PM)", "≥ 60°", "≈ 59,4°"],
+              ["Slew Rate (SR)", "≥ 20 V/µs", "27,03 V/µs"],
+              ["Plage de mode commun (ICMR)", "[0,45 V ; 1,0 V]", "[0,40 V ; 1,12 V]"],
+              ["Capacité de charge (CL)", "2 pF", "2 pF"],
+              ["CMRR (basse fréquence)", "—", "69,11 dB"],
+              ["PSRR+ (basse fréquence)", "—", "72,07 dB"],
+              ["Offset d’entrée", "—", "75,41 µV"],
+              ["Consommation statique", "—", "≈ 176 µW"]
+            ] },
+          { titre: "Tableau 2 — Calculs analytiques et dimensionnement final (W, L)",
+            entetes: ["Élément", "Dimensions / valeur"],
+            lignes: [
+              ["NM0, NM1 (nmos1v)", "W = 1,7 µm, L = 0,5 µm"],
+              ["PM0, PM1 (pmos1v)", "W = 2,8 µm, L = 0,5 µm"],
+              ["NM2, NM3 (nmos1v)", "W = 5,25 µm, L = 0,5 µm"],
+              ["PM2 (pmos1v)", "W = 54,0 µm, L = 0,5 µm (optimisé depuis 39,48 µm)"],
+              ["NM4 (nmos1v)", "W = 50,8 µm, L = 0,5 µm (optimisé depuis 37,12 µm)"],
+              ["Capacité de compensation Cc", "450 fF (optimisée depuis 500 fF)"],
+              ["Courant de polarisation Ibias", "12 µA (ajusté depuis 10 µA)"]
+            ] }
+        ],
+        note: "Optimisation après simulation : après une première simulation, Ibias a été ajusté de 10 µA à 12 µA, Cc réduite de 500 fF à 450 fF, et les largeurs de l’étage de sortie (PM2 à 54 µm et NM4 à 50,8 µm) augmentées proportionnellement, afin de compenser les capacités parasites du modèle BSIM4 et de viser simultanément GBW ≈ 30 MHz et PM ≥ 60°."
+      },
+      {
+        src: "images/opamp-symbol.jpg",
+        alt: "Symbole opamp intégré dans le banc de test opamp_tb avec charge de 2 pF",
+        titre: "2. Création du Symbole et Banc de Test (Testbench opamp_tb)",
+        textes: [
+          "Encapsulation du schéma interne dans un symbole hiérarchique réutilisable (opamp, avec les broches VIN+, VIN-, Vout, IBIAS, VDD, VSS) et mise en place du banc de test opamp_tb sous Cadence ADE L, pour exécuter l’ensemble des caractérisations (OP, DC, AC, CMRR, PSRR, Transient et Noise) sous une charge capacitive de 2 pF.",
+          "Cette organisation hiérarchique permet de réutiliser le même bloc dans plusieurs montages de test, notamment en boucle ouverte pour l’analyse AC et en suiveur de tension pour les analyses PSRR, ICMR et transitoire."
+        ]
+      },
+      {
+        src: "images/opamp-dc-op.jpg",
+        alt: "Points de fonctionnement DC annotés sur les transistors",
+        titre: "3. Analyse du Point de Fonctionnement Statique (DC Operating Point)",
+        textes: [
+          "L’analyse OP vérifie que chaque transistor est correctement polarisé avant toute autre simulation : un transistor hors saturation fausserait le gain et la bande passante. Les tensions et courants de chaque branche sont annotés directement sur le schéma."
+        ],
+        items: [
+          "Les 8 transistors fonctionnent tous en régime de saturation (region = 2).",
+          "Courants symétriques dans la paire différentielle (ID1 = ID2 = 6,13 µA, ID5 = 12,26 µA) et dans l’étage de sortie (ID6 = ID7 = 122,18 µA) ; la tension de repos en sortie est Vout,DC = 574,3 mV, proche de VDD/2 = 0,6 V.",
+          "Consommation statique : Pdiss ≈ 176 µW (146,4 µA sous 1,2 V), obtenue en additionnant les courants des branches (polarisation, miroir et étage de sortie)."
+        ],
+        extra: { src: "images/opamp-op-source.jpg", alt: "Fenêtre de résultats OP de la source V1", legende: "Fenêtre de résultats OP de la source d’entrée V1 : v = 700 mV, i = −98,5 pA." }
+      },
+      {
+        src: "images/opamp-ac.jpg",
+        alt: "Diagrammes de Bode : gain en dB et phase en degrés",
+        titre: "4. Analyse AC : Gain en Boucle Ouverte, Bande Passante (GBW) et Stabilité",
+        textes: [
+          "Simulation AC en boucle ouverte : le gain DC, le produit gain-bande (fréquence de gain unitaire) et les marges de stabilité sont relevés avec des marqueurs sur les diagrammes de Bode du gain et de la phase."
+        ],
+        items: [
+          "Gain DC (Av0) : 65,0 dB, supérieur aux 60 dB exigés.",
+          "Produit Gain-Bande : ≈ 29,5 MHz (30,2 MHz à −0,57 dB), proche de la cible de 30 MHz.",
+          "Marge de phase : phase de −120,6° relevée à 29,68 MHz, soit ≈ 59,4° (180° − 120,6°), très proche du critère ≥ 60°.",
+          "Marge de gain : +21,08 dB (gain de −21,08 dB à 147 MHz, où la phase atteint −180°), ce qui indique une bonne stabilité en boucle fermée.",
+          "Interprétation : GBW et marge de phase sont très proches de leurs cibles ; ce compromis est réglé par Cc, Ibias et la largeur des transistors de l’étage de sortie (voir l’optimisation de l’étape 1)."
+        ]
+      },
+      {
+        src: "images/opamp-cmrr.jpg",
+        alt: "Analyse paramétrique AC : Adm, Acm et CMRR",
+        titre: "5. Analyse du Taux de Réjection du Mode Commun (CMRR)",
+        textes: [
+          "Le CMRR mesure la capacité de l’amplificateur à rejeter un signal appliqué simultanément aux deux entrées, par rapport au signal différentiel : plus il est élevé, meilleure est l’immunité aux perturbations communes."
+        ],
+        items: [
+          "Mesure par balayage paramétrique (x ∈ {0, 1}) du gain différentiel Adm et du gain en mode commun Acm, puis calcul de CMRR (dB) = Adm (dB) − Acm (dB).",
+          "CMRR = 69,11 dB en basse fréquence (à 1,15 kHz).",
+          "Sur la courbe, le CMRR est maximal en basse fréquence puis diminue lorsque la fréquence augmente."
+        ]
+      },
+      {
+        src: "images/opamp-psrr.jpg",
+        alt: "Testbench en suiveur de tension et courbe de réponse PSRR+",
+        titre: "6. Analyse du Taux de Réjection de l’Alimentation (PSRR+)",
+        textes: [
+          "Le PSRR+ quantifie la part des variations de la tension d’alimentation VDD qui se retrouve en sortie : plus il est élevé, plus la sortie est isolée du bruit d’alimentation."
+        ],
+        items: [
+          "Op-Amp configuré en suiveur de tension (unity-gain buffer), avec injection d’une perturbation AC sur l’alimentation VDD.",
+          "PSRR+ = 72,07 dB en basse fréquence (à 15,5 Hz).",
+          "La courbe présente un palier en basse fréquence, puis la réjection diminue au-delà de quelques kHz."
+        ]
+      },
+      {
+        src: "images/opamp-icmr.jpg",
+        alt: "Caractéristique Vout en fonction de Vin+ et courants des branches différentielles",
+        titre: "7. Plage de Mode Commun en Entrée (ICMR) et Tension d’Offset",
+        textes: [
+          "L’ICMR est la plage de tension d’entrée en mode commun dans laquelle l’amplificateur fonctionne correctement, c’est-à-dire avec les transistors en saturation. Elle est relevée par un balayage DC de Vin+ en montage suiveur, en observant Vout et les courants des branches."
+        ],
+        items: [
+          "En montage suiveur, Vout suit linéairement Vin+ et les courants de polarisation restent constants (ID5 ≈ 11,92 µA ; ID1 = ID2 ≈ 5,96 µA) sur la plage ICMR ∈ [0,40 V ; 1,12 V], plus large que le cahier des charges ([0,45 V ; 1,0 V]).",
+          "Tension d’offset systématique en entrée (Vos) : 75,41 µV (0,075 mV), c’est-à-dire l’écart statique dû à l’asymétrie du circuit."
+        ]
+      },
+      {
+        src: "images/opamp-transient.jpg",
+        alt: "Réponse temporelle à un échelon de tension et calcul du Slew Rate",
+        titre: "8. Analyse Transitoire : Slew Rate (SR) et Stabilité Temporelle",
+        textes: [
+          "Le slew rate est la vitesse maximale de variation de la tension de sortie, limitée par le courant disponible pour charger les capacités (Cc et CL). Il est calculé avec la calculatrice Cadence à partir de la pente de Vout lors de l’échelon."
+        ],
+        items: [
+          "Réponse à une impulsion carrée (420 mV → 1,0 V) en configuration suiveur : la sortie suit l’entrée avec un faible dépassement (≈ 1,007 V pour un échelon à 1,0 V), rapidement amorti.",
+          "Slew Rate mesuré : SR+ = 27,03 V/µs, supérieur à la spécification de 20 V/µs."
+        ]
+      },
+      {
+        src: "images/opamp-noise.jpg",
+        alt: "Densité spectrale de bruit ramenée à l’entrée",
+        titre: "9. Analyse de Bruit (Equivalent Input Noise)",
+        textes: [
+          "L’analyse de bruit indique le niveau de bruit généré par le circuit, ramené à l’entrée : c’est lui qui limite le plus petit signal que l’amplificateur peut traiter."
+        ],
+        items: [
+          "Densité spectrale de bruit ramenée à l’entrée, tracée en µV/√Hz de 1 Hz à 1 GHz.",
+          "Le bruit est le plus élevé en basse fréquence (~9 µV/√Hz à 1 Hz, valeur lue sur le graphe) puis décroît rapidement ; il reste faible à l’échelle du graphique au-delà de quelques kHz. Cette forme, élevée en basse fréquence, est typique d’un bruit en 1/f."
+        ]
+      }
+    ],
+    tags: ["Cadence Virtuoso", "Spectre", "GPDK090", "Op-Amp deux étages", "Compensation de Miller", "AC · CMRR · PSRR · Noise"],
+    image: "images/opamp-schema.jpg",
+    alt: "Schéma de l’amplificateur opérationnel CMOS à deux étages"
+  },
+  {
     id: "miroirs-courant",
     top: true,
     date: "11/2026",
