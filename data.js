@@ -47,6 +47,150 @@ const TINKERCAD = [
             [listes], [video], [liens], [credit], [apercu]                     */
 const PROJETS = [
   {
+    id: "ldo-1v2-1v0",
+    top: true,
+    date: "12/2026",
+    type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
+    titre: "Étude, Implémentation et Caractérisation par Simulation (DC, AC, STB, Transient et Noise) d'un Régulateur Capless LDO 1,2 V → 1,0 V à Compensation Miller (Rz-Cm) en Technologie CMOS 90 nm (GPDK090)",
+    resume: "Régulateur LDO sans condensateur externe (capless) construit autour de l’Op-Amp à deux étages, avec transistor de passage PMOS et compensation de Miller ; simulé sous Cadence Spectre (GPDK090).",
+    paragraphes: [],
+    etapes: [
+      {
+        src: "images/ldo-schema.jpg",
+        alt: "Schéma du banc de test LDO_tb : Op-Amp, transistor de passage PMOS, compensation Cm/Rz et pont diviseur R1/R2",
+        titre: "1. Architecture, Cahier des Charges et Dimensionnement (GPDK 90nm)",
+        textes: [
+          "Architecture : un amplificateur d’erreur à deux étages (Op-Amp à compensation de Miller) compare la tension de référence Vref = 0,6 V à la tension de contre-réaction issue du pont diviseur R1/R2 et commande la grille du transistor de passage PMOS (PM0). La sortie est chargée par la capacité intégrée Cout = 100 pF et par la charge R3.",
+          "Calcul du pont diviseur : avec un courant de pont Idiv = 20 µA, R2 = Vref / Idiv = 0,6 V / 20 µA = 30 kΩ et R1 = (Vout − Vref) / Idiv = (1,0 V − 0,6 V) / 20 µA = 20 kΩ. Le facteur de contre-réaction vaut β = R2 / (R1 + R2) = 30 kΩ / 50 kΩ = 0,6."
+        ],
+        tableaux: [
+          { titre: "Tableau 1 — Cahier des charges cible et résultats obtenus en simulation",
+            entetes: ["Paramètre", "Cible", "Résultat obtenu"],
+            lignes: [
+              ["Tension d’alimentation VDD", "1,2 V (plage 1,15 V à 1,40 V)", "1,2 V (plage testée 1,15 V à 1,40 V)"],
+              ["Tension de sortie Vout", "1,0 V ± 1 %", "1,00021 V (erreur 0,021 %)"],
+              ["Tension de référence Vref", "0,6 V", "0,6 V (VFB = 600,125 mV)"],
+              ["Tension de dropout", "≤ 200 mV", "33 mV"],
+              ["Courant de charge", "20 mA (jusqu’à 50 mA)", "20 mA (balayage jusqu’à 50 mA)"],
+              ["Capacité de charge intégrée Cout", "100 pF", "100 pF"],
+              ["Marge de phase (PM)", "≥ 60°", "64,86° à 17,73 MHz"],
+              ["Marge de gain (GM)", "≥ 10 dB", "18,61 dB à 120,93 MHz"],
+              ["Rendement en courant", "≥ 98 %", "99,16 %"],
+              ["Courant de repos Iq", "—", "170,1 µA"],
+              ["Régulation de ligne (LNR)", "—", "0,72 mV/V"],
+              ["Régulation de charge (LDR)", "—", "0,0107 mV/mA (10,7 µV/mA)"]
+            ] },
+          { titre: "Tableau 2 — Dimensionnement final retenu",
+            entetes: ["Élément", "Valeur finale"],
+            lignes: [
+              ["R1", "20 kΩ"],
+              ["R2", "30 kΩ"],
+              ["PM0 (pmos1v), transistor de passage", "W total = 1000 µm (50 doigts de 20 µm), L = 120 nm"],
+              ["Cm (C0), capacité de Miller", "40 pF"],
+              ["Rz (R0), résistance d’annulation de zéro", "800 Ω"],
+              ["Cout (C1)", "100 pF"],
+              ["Ibias de l’amplificateur d’erreur", "12 µA"]
+            ] }
+        ],
+        note: "Les dimensions de PM0, Cm et Rz ont été ajustées après simulation afin d’obtenir un dropout faible et une marge de phase supérieure à 60°."
+      },
+      {
+        src: "images/ldo-op.jpg",
+        alt: "Schéma du banc de test LDO_tb avec point de fonctionnement DC annoté",
+        titre: "2. Banc de Test (LDO_tb) et Point de Fonctionnement DC (Analyse OP)",
+        textes: [
+          "Simulation DC sous VDD = 1,2 V, Vref = 0,6 V et charge nominale Iload = 20 mA (R3 = 50 Ω). Les tensions et courants de chaque branche sont annotés sur le schéma."
+        ],
+        items: [
+          "Tension de sortie régulée : Vout = 1,00021 V, soit une erreur statique de 0,021 % (VFB = 600,125 mV).",
+          "Courant total consommé sur VDD : 20,1743 mA, soit un courant de repos Iq = 170,1 µA.",
+          "Rendement en courant : ηI = 20,0042 / 20,1743 = 99,16 %.",
+          "PM0 est polarisé en saturation (Vgs = −478,2 mV, gm = 182,1 mS)."
+        ]
+      },
+      {
+        src: "images/ldo-stabilite.jpg",
+        alt: "Analyse de stabilité en boucle fermée : gain et phase de boucle",
+        titre: "3. Analyse de Stabilité en Boucle Fermée (Analyse STB)",
+        textes: [
+          "Mesure de la stabilité avec la sonde iprobe (IPRB0) insérée entre vout et R1, de 1 Hz à 1 GHz. Les marges sont relevées dans le résumé de stabilité (Stability Summary) de Cadence."
+        ],
+        items: [
+          "Gain DC de boucle : 78 dB.",
+          "Marge de phase : PM = 64,86° à 17,73 MHz (≥ 60° requis).",
+          "Marge de gain : GM = 18,61 dB à 120,93 MHz (≥ 10 dB requis).",
+          "Le léger creux de phase vers 5 MHz, dû au pôle de sortie, est compensé par l’avance de phase du zéro créé par Rz = 800 Ω."
+        ]
+      },
+      {
+        src: "images/ldo-dropout.jpg",
+        alt: "Balayage DC de VDD : tension de sortie et régulation de ligne",
+        titre: "4. Régulation de Ligne et Tension de Dropout (DC Sweep sur VDD)",
+        textes: [
+          "Balayage de VDD de 0 V à 1,5 V (pas de 5 mV) sous Iload = 20 mA."
+        ],
+        items: [
+          "La sortie atteint la régulation (0,99962 V) dès VDD = 1,0325 V, soit une tension de dropout de 33 mV (≤ 200 mV requis).",
+          "Sur la plage régulée [1,15 V ; 1,40 V], Vout passe de 1,00017 V (M10) à 1,00035 V (M11).",
+          "Régulation de ligne : LNR = 0,18 mV / 0,25 V = 0,72 mV/V."
+        ]
+      },
+      {
+        src: "images/ldo-charge.jpg",
+        alt: "Balayage DC du courant de charge de 0 à 50 mA : tension de sortie",
+        titre: "5. Régulation de Charge Étendue (DC Sweep sur Iload de 0 à 50 mA)",
+        textes: [
+          "Balayage d’une source de courant idéale Iload de 0 mA à 50 mA, à VDD = 1,2 V."
+        ],
+        items: [
+          "Vout passe de 1,000594 V (0 mA) à 1,000156 V (30 mA) et 1,000060 V (50 mA).",
+          "Chute totale sur 50 mA : 0,534 mV (0,38 mV sur 0–20 mA).",
+          "Régulation de charge : LDR = 0,534 mV / 50 mA = 0,0107 mV/mA (10,7 µV/mA)."
+        ]
+      },
+      {
+        src: "images/ldo-transitoire.jpg",
+        alt: "Réponse transitoire de la tension de sortie à des sauts de courant de charge",
+        titre: "6. Réponse Transitoire de Charge (Analyse Transient)",
+        textes: [
+          "Réponse temporelle de Vout (0 à 25 µs) à des sauts du courant de charge entre 500 µA et 50 mA. La sortie reste centrée sur 1,0 V et revient rapidement à sa valeur de régulation après chaque front de charge."
+        ],
+        items: [
+          "Des pics brefs apparaissent à chaque saut de charge, vers 2 µs, 12 µs et 22 µs.",
+          "Excursions lues sur le graphe (approximatives) : de ~0,87 V à ~1,13 V.",
+          "Entre les fronts, la tension de sortie est stable, sans oscillation entretenue."
+        ]
+      },
+      {
+        src: "images/ldo-psrr.jpg",
+        alt: "Réponse AC de la sortie à une perturbation sur l’alimentation (PSRR)",
+        titre: "7. Réjection de l’Alimentation (PSRR)",
+        textes: [
+          "Analyse AC : réponse de vout à une perturbation appliquée sur l’alimentation VDD. Plus ce niveau est bas, mieux la sortie est isolée du bruit d’alimentation."
+        ],
+        items: [
+          "En basse fréquence, le niveau est d’environ −62 dB (valeur lue sur le graphe), soit une réjection d’environ 62 dB.",
+          "Le niveau reste constant jusqu’à ~10 kHz, puis remonte avec la fréquence pour atteindre ~0 dB vers 10 MHz : la réjection disparaît en haute fréquence."
+        ]
+      },
+      {
+        src: "images/ldo-bruit.jpg",
+        alt: "Densité spectrale de bruit en sortie du LDO",
+        titre: "8. Analyse de Bruit (Noise)",
+        textes: [
+          "Densité spectrale de bruit tracée en µV/√Hz de 1 Hz à 100 MHz."
+        ],
+        items: [
+          "Le bruit est le plus élevé en basse fréquence (~15,5 µV/√Hz à 1 Hz, valeur lue sur le graphe).",
+          "Il décroît rapidement et devient très faible à l’échelle du graphique au-delà de quelques kHz, ce qui est typique d’un bruit en 1/f."
+        ]
+      }
+    ],
+    tags: ["Cadence Virtuoso", "Spectre", "GPDK090", "Régulateur LDO", "Capless LDO", "Compensation de Miller"],
+    image: "images/ldo-schema.jpg",
+    alt: "Schéma du régulateur LDO"
+  },
+  {
     id: "opamp-2etages",
     top: true,
     date: "11/2026",
