@@ -47,7 +47,163 @@ const TINKERCAD = [
             [listes], [video], [liens], [credit], [apercu]                     */
 const PROJETS = [
   {
+    id: "rf-filtre-2g4",
+    top: true,
+    cats: ["rf"],
+    date: "12/2026",
+    type: "CONCEPTION RF · LTSPICE · CST STUDIO SUITE",
+    titre: "Conception, Synthèse Théorique et Simulation Électromagnétique 3D d'un Filtre Passe-Bas Microbande (Stepped-Impedance) à 2,4 GHz",
+    resume: "Filtre passe-bas de Butterworth d’ordre 5 pour la bande ISM 2,4 GHz : synthèse théorique, validation sous LTspice, puis implémentation microbande et simulation électromagnétique 3D sous CST Studio Suite.",
+    paragraphes: [],
+    etapes: [
+      {
+        src: "images/rf-filtre-ltspice-schema.jpg",
+        alt: "Schéma LTspice du filtre passe-bas de Butterworth d’ordre 5",
+        titre: "1. Cahier des Charges, Synthèse Théorique et Circuit Idéal (LTspice)",
+        textes: [
+          "Objectif : concevoir un filtre passe-bas RF pour la bande ISM 2,4 GHz (Wi-Fi / Bluetooth), valider sa réponse fréquentielle idéale sous LTspice, puis réaliser son implémentation planaire et sa simulation électromagnétique 3D sous CST Studio Suite afin d’analyser les effets parasites réels.",
+          "Architecture : filtre en échelle d’ordre n = 5 (3 capacités parallèles et 2 inductances série, topologie symétrique) avec une approximation de Butterworth, c’est-à-dire une réponse à plat maximal dans la bande passante et une atténuation de −3 dB à la fréquence de coupure.",
+          "Synthèse : les coefficients normalisés du prototype de Butterworth (n = 5) sont g1 = g5 = 0,618, g2 = g4 = 1,618 et g3 = 2,000. Leur dénormalisation pour fc = 2,4 GHz (ωc = 1,508 × 10^10 rad/s) et 50 Ω donne C1 = C5 = 0,82 pF, C3 = 2,65 pF et L2 = L4 = 5,36 nH, valeurs utilisées dans le schéma LTspice ci-dessus."
+        ],
+        tableaux: [
+          { titre: "Cahier des charges et paramètres technologiques",
+            entetes: ["Paramètre", "Valeur"],
+            lignes: [
+              ["Architecture", "Passe-bas en échelle, ordre n = 5"],
+              ["Approximation", "Butterworth (plat maximal)"],
+              ["Fréquence de coupure fc", "2,4 GHz"],
+              ["Impédances d’entrée / sortie", "50 Ω"],
+              ["Substrat", "FR-4, εr = 4,3, épaisseur h = 0,8 mm"],
+              ["Métallisation (PEC)", "t = 0,035 mm (35 µm)"]
+            ] }
+        ]
+      },
+      {
+        src: "images/rf-filtre-ltspice-sparam.jpg",
+        alt: "Paramètres S11 et S21 du filtre idéal sous LTspice",
+        titre: "2. Simulation du Circuit Idéal sous LTspice (analyse .ac et .net)",
+        textes: [
+          "Analyse petits signaux (.ac de 100 kHz à 100 GHz) et extraction des paramètres S avec la directive .net, sur le circuit à éléments localisés."
+        ],
+        items: [
+          "S21 plat à 0 dB dans la bande passante.",
+          "Point de coupure à −3,0 dB à 2,40 GHz : S11 et S21 se croisent exactement, ce qui vérifie la conservation de l’énergie (|S11|² + |S21|² = 1).",
+          "Adaptation idéale en basse fréquence : S11 inférieur à −50 dB (de l’ordre de −94 dB sur la courbe).",
+          "Pente de −100 dB par décade au-delà de la coupure, conforme à un filtre d’ordre 5."
+        ]
+      },
+      {
+        src: "images/rf-filtre-cst-3d.jpg",
+        alt: "Modèle 3D du filtre microbande sous CST Studio Suite",
+        titre: "3. Transposition en Lignes Microbandes et Modèle 3D (CST Studio Suite)",
+        textes: [
+          "Les capacités sont remplacées par des tronçons larges de faible impédance (Zlow = 10 Ω) et les inductances par des tronçons étroits de forte impédance (Zhigh = 100 Ω) : c’est la technique stepped-impedance.",
+          "Le modèle 3D complet de l’empilement est paramétré sous CST (Time Domain Solver), avec des Waveguide Ports étendus (4·W50 latéralement, h vers le plan de masse, 5·h dans l’air) et un maillage hexaédrique d’environ 92 400 cellules (92 394 cellules sur la capture)."
+        ],
+        tableaux: [
+          { titre: "Dimensions géométriques calculées",
+            entetes: ["Tronçon", "Largeur", "Longueur"],
+            lignes: [
+              ["Lignes d’accès (50 Ω)", "W50 = 1,52 mm", "L50 = 10,00 mm"],
+              ["Capacitifs C1, C5 (10 Ω, εeff = 3,934)", "W10 = 12,68 mm", "L1 = L5 = 1,24 mm"],
+              ["Inductifs L2, L4 (100 Ω, εeff = 2,873)", "W100 = 0,32 mm", "L2 = L4 = 9,49 mm"],
+              ["Capacitif central C3 (10 Ω)", "W10 = 12,68 mm", "L3 = 4,01 mm"],
+              ["Dimensions totales du circuit", "30,00 mm", "45,47 mm"]
+            ] }
+        ]
+      },
+      {
+        src: "images/rf-filtre-cst-sparam.jpg",
+        alt: "Paramètres S du filtre microbande simulés sous CST",
+        titre: "4. Résultats de la Simulation Électromagnétique 3D et Analyse Comparative",
+        items: [
+          "Croisement des courbes de transmission et de réflexion à environ −3 dB (marqueur : −2,97 dB) à 2,32 GHz.",
+          "Adaptation : réflexion comprise entre −14 dB et −21 dB sur la bande passante, soit plus de 96 % de la puissance transmise.",
+          "Réjection hors bande : −32 dB à 4 GHz.",
+          "Sur la capture, la courbe orange correspond à S2,2 (réflexion au port de sortie, équivalente à S1,1 par symétrie) et la courbe bleue à la transmission S1,2."
+        ],
+        tableaux: [
+          { titre: "Tableau comparatif LTspice (circuit idéal) et CST (3D)",
+            entetes: ["Critère", "LTspice (idéal)", "CST (3D)"],
+            lignes: [
+              ["Point à −3 dB", "2,40 GHz", "2,32 GHz (−2,97 dB)"],
+              ["Adaptation (S11)", "< −50 dB en basse fréquence", "−14 dB à −21 dB dans la bande"],
+              ["Réjection à 4 GHz", "≈ −22 dB (valeur théorique Butterworth d’ordre 5)", "−32 dB"]
+            ] }
+        ],
+        note: "Analyse critique : le décalage fréquentiel d’environ −80 MHz (2,32 GHz au lieu de 2,40 GHz) et la remontée de S11 s’expliquent par les effets de discontinuité géométrique (step-in-width junctions) entre les lignes de 0,32 mm et 12,68 mm, qui créent des capacités parasites de bord, ainsi que par le couplage électromagnétique en espace libre. Ces effets ne sont pas visibles dans le circuit idéal et justifient la simulation 3D."
+      }
+    ],
+    tags: ["CST Studio Suite", "LTspice", "Filtre Butterworth", "Microbande", "Stepped-Impedance", "Paramètres S"],
+    image: "images/rf-filtre-cst-3d.jpg",
+    alt: "Modèle 3D du filtre passe-bas microbande sous CST Studio Suite"
+  },
+  {
+    id: "rf-yagi-500",
+    top: true,
+    cats: ["rf"],
+    date: "12/2026",
+    type: "CONCEPTION RF · ANTENNE · CST STUDIO SUITE",
+    titre: "Conception et Simulation d'une Antenne Yagi-Uda à 5 Éléments à 500 MHz sous CST Studio Suite",
+    resume: "Antenne Yagi-Uda à 5 brins modélisée et simulée sous CST Studio Suite : paramètre S11 et diagramme de rayonnement en champ lointain à 500 MHz.",
+    paragraphes: [],
+    etapes: [
+      {
+        src: "images/rf-yagi-cst-3d.jpg",
+        alt: "Modèle 3D de l’antenne Yagi à 5 éléments sous CST Studio Suite",
+        titre: "1. Modèle 3D Paramétré de l’Antenne (CST Studio Suite)",
+        textes: [
+          "Modélisation 3D d’une antenne Yagi-Uda à 5 éléments sous CST Studio Suite : cinq brins fins parallèles, dont un brin excité par un port discret (repéré en rouge). Dans cette configuration, le brin excité est accompagné d’un réflecteur et de trois directeurs.",
+          "La géométrie est entièrement paramétrée à partir de la longueur d’onde (paramètre lamda) : la longueur des brins est définie par L = lamda / 4 et leur rayon par R = lamda / 200. Le maillage compte 300 150 cellules (Meshcells = 300,150 sur la capture)."
+        ],
+        tableaux: [
+          { titre: "Paramètres visibles dans CST",
+            entetes: ["Paramètre", "Expression", "Valeur"],
+            lignes: [
+              ["lamda", "0,54", "0,54 m"],
+              ["L (longueur des brins)", "lamda / 4", "0,135 m"],
+              ["freq (fréquence de simulation)", "500", "500 MHz"],
+              ["R (rayon des brins)", "lamda / 200", "0,0027 m"]
+            ] }
+        ]
+      },
+      {
+        src: "images/rf-yagi-s11.jpg",
+        alt: "Paramètre S11 de l’antenne Yagi entre 200 et 800 MHz",
+        titre: "2. Adaptation de l’Antenne : Paramètre S11",
+        textes: [
+          "Paramètre S1,1 (réflexion à l’entrée de l’antenne) tracé de 200 MHz à 800 MHz."
+        ],
+        items: [
+          "Minimum de S11 d’environ −10,6 dB autour de 500 MHz, c’est-à-dire à la fréquence de conception : l’antenne résonne bien à la fréquence visée.",
+          "La résonance est étroite : hors de cette zone, S11 remonte vers −2 dB, ce qui signifie qu’une grande partie de la puissance est réfléchie.",
+          "Un S11 de −10,6 dB correspond à une adaptation correcte mais perfectible (valeurs lues sur la courbe, approximatives)."
+        ]
+      },
+      {
+        src: "images/rf-yagi-diagramme.jpg",
+        alt: "Diagramme de directivité en champ lointain à 500 MHz",
+        titre: "3. Rayonnement en Champ Lointain : Directivité à 500 MHz",
+        textes: [
+          "Diagramme de directivité (Farfield Directivity, plan Phi = 90°) à 500 MHz, tracé en dBi en fonction de l’angle Theta."
+        ],
+        items: [
+          "Directivité du lobe principal : 9,5 dBi.",
+          "Direction du lobe principal : 90°.",
+          "Largeur angulaire à −3 dB : 56°.",
+          "Niveau des lobes secondaires : −9,2 dB.",
+          "L’antenne rayonne donc de façon directive, ce qui est le comportement attendu d’une antenne Yagi-Uda."
+        ],
+        note: "Valeurs relevées dans l’encadré de résultats de CST. Il s’agit de directivité (rayonnement concentré dans une direction), et non du gain mesuré."
+      }
+    ],
+    tags: ["CST Studio Suite", "Antenne Yagi-Uda", "Paramètre S11", "Champ lointain", "Directivité", "500 MHz"],
+    image: "images/rf-yagi-diagramme.jpg",
+    alt: "Diagramme de directivité de l’antenne Yagi-Uda à 500 MHz"
+  },
+  {
     id: "ldo-1v2-1v0",
+    cats: ["analog"],
     top: true,
     date: "12/2026",
     type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
@@ -192,6 +348,7 @@ const PROJETS = [
   },
   {
     id: "opamp-2etages",
+    cats: ["analog"],
     top: true,
     date: "11/2026",
     type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
@@ -347,6 +504,7 @@ const PROJETS = [
   },
   {
     id: "miroirs-courant",
+    cats: ["analog"],
     top: true,
     date: "11/2026",
     type: "CONCEPTION ANALOGIQUE · CADENCE VIRTUOSO",
@@ -400,6 +558,7 @@ const PROJETS = [
   },
   {
     id: "vco-2g4",
+    cats: ["analog", "rf"],
     top: true,
     date: "11/2026",
     type: "CONCEPTION RF · CADENCE VIRTUOSO",
@@ -432,6 +591,7 @@ const PROJETS = [
   },
   {
     id: "uart-verilog",
+    cats: [],
     date: "2026",
     type: "CONCEPTION NUMÉRIQUE · VERILOG",
     titre: "Contrôleur UART avec FIFO en Verilog",
@@ -455,6 +615,7 @@ const PROJETS = [
   },
   {
     id: "esp32x5",
+    cats: ["pcb"],
     date: "2026",
     type: "CONCEPTION PCB · ESP32",
     titre: "Carte PCB basée sur 5 ESP32",
@@ -474,6 +635,7 @@ const PROJETS = [
   },
   {
     id: "xmos",
+    cats: ["pcb"],
     date: "2026",
     type: "TRAVAIL COLLABORATIF · PCB 6 COUCHES",
     titre: "Carte électronique 6 couches — XMOS XU316",
@@ -508,6 +670,7 @@ const PROJETS = [
   },
   {
     id: "stm32",
+    cats: ["pcb"],
     date: "05/2026",
     type: "CONCEPTION PCB · STM32",
     titre: "Carte à microcontrôleur STM32 — conception PCB",
@@ -526,6 +689,7 @@ const PROJETS = [
   },
   {
     id: "piezo",
+    cats: ["signal", "pcb"],
     date: "03/2026",
     type: "PROJET D’APPRENTISSAGE · ANALOGIQUE",
     titre: "Acquisition d’un signal piézoélectrique",
@@ -548,6 +712,7 @@ const PROJETS = [
   },
   {
     id: "kicad-iot",
+    cats: ["pcb", "iot"],
     date: "2026",
     type: "CONCEPTION PCB · IoT HAUTE TENSION",
     titre: "Carte IoT haute tension",
@@ -569,6 +734,7 @@ const PROJETS = [
   },
   {
     id: "robot-iot",
+    cats: ["iot"],
     date: "2025",
     type: "PFE · SYSTÈME EMBARQUÉ · IoT",
     titre: "Robot mobile intelligent — ESP32 et IoT",
@@ -591,6 +757,7 @@ const PROJETS = [
   },
   {
     id: "pll",
+    cats: ["signal"],
     date: "2025",
     type: "ÉTUDE PÉDAGOGIQUE · SÉMINAIRE",
     titre: "Boucle à verrouillage de phase (PLL)",

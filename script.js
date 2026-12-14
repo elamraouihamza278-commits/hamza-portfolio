@@ -229,9 +229,58 @@ function renderCards(list, container) {
   });
 }
 const grid = document.getElementById('project-grid');
-renderCards(PROJETS.filter(p=>!p.top), grid);
 const topGrid = document.getElementById('top-grid');
-if (topGrid) renderCards(PROJETS.filter(p=>p.top), topGrid);
+const CATEGORIES = [
+  { id: 'all', label: 'All Projects' },
+  { id: 'pcb', label: 'PCB Design & Electronic Design' },
+  { id: 'analog', label: 'Analog IC Design' },
+  { id: 'rf', label: 'RF Design' },
+  { id: 'iot', label: 'IoT & Connected Systems' },
+  { id: 'signal', label: 'Signal Processing & Data Acquisition' }
+];
+/* Blocs à carrousel (hors liste PROJETS) : catégories où ils apparaissent */
+const BLOCK_CATS = { freelance: ['pcb'], tinkercad: [] };
+const catBar = document.getElementById('cat-bar');
+const catCount = document.getElementById('cat-count');
+let currentCat = 'all';
+function catTotal(id) {
+  if (id === 'all') return PROJETS.length + FREELANCE.length + TINKERCAD.length;
+  return PROJETS.filter(p => (p.cats || []).includes(id)).length
+    + (BLOCK_CATS.freelance.includes(id) ? FREELANCE.length : 0)
+    + (BLOCK_CATS.tinkercad.includes(id) ? TINKERCAD.length : 0);
+}
+function setCategory(id, scroll) {
+  currentCat = id;
+  catBar.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.cat === id;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  grid.innerHTML = ''; topGrid.innerHTML = '';
+  let list;
+  if (id === 'all') {
+    renderCards(PROJETS.filter(p => !p.top), grid);
+    renderCards(PROJETS.filter(p => p.top), topGrid);
+    topGrid.hidden = false;
+  } else {
+    list = PROJETS.filter(p => (p.cats || []).includes(id));
+    if (id === 'iot') list = list.filter(p => p.video).concat(list.filter(p => !p.video));  /* vidéos en premier */
+    topGrid.hidden = true;
+    renderCards(list, grid);
+  }
+  document.getElementById('freelance').hidden = !(id === 'all' || BLOCK_CATS.freelance.includes(id));
+  document.getElementById('tinkercad').hidden = !(id === 'all' || BLOCK_CATS.tinkercad.includes(id));
+  const n = catTotal(id);
+  catCount.textContent = id === 'all' ? '' : n + (n > 1 ? ' projets' : ' projet') + ' · ' + CATEGORIES.find(c => c.id === id).label;
+  document.querySelectorAll('#projets .project-card.reveal').forEach(el => el.classList.add('visible'));
+  if (scroll) catBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try { history.replaceState(null, '', id === 'all' ? '#projets' : '#projets-' + id); } catch (e) {}
+}
+catBar.innerHTML = CATEGORIES.map(c => `<button type="button" class="cat-btn" data-cat="${c.id}" aria-pressed="false">${esc(c.label)}<span class="cat-n">${catTotal(c.id)}</span></button>`).join('');
+catBar.addEventListener('click', e => { const b = e.target.closest('.cat-btn'); if (b) setCategory(b.dataset.cat, false); });
+const hashCat = (location.hash.match(/^#projets-(\w+)$/) || [])[1];
+setCategory(CATEGORIES.some(c => c.id === hashCat) ? hashCat : 'all', false);
+if (hashCat) setTimeout(() => document.getElementById('projets').scrollIntoView(), 50);
 
 /* Fenêtre de détail d'un projet */
 const dlg = document.getElementById('project-dialog');
